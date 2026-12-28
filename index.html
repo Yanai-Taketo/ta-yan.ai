@@ -320,6 +320,17 @@
           opacity: 0.15;
         }
       }
+      .hero {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .air {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
       .meteor {
         width: clamp(80px, 12vw, 180px);
         height: 2px;
@@ -792,14 +803,33 @@
       }
       window.addEventListener("hashchange", showSkills);
       document.addEventListener("DOMContentLoaded", showSkills);
+      function daylight() {
+        const { sin, cos, PI } = Math;
+        const rad = PI / 180;
+        const lat = 34.186 * rad;
+        const day = Math.floor(Date.now() / 86400000 + 0.375) - 10957;
+        const mean = day + 0.0009 - 131.471 / 360;
+        const m = (357.5291 + 0.98560028 * mean) * rad;
+        const c = 1.9148 * sin(m) + 0.02 * sin(2 * m) + 0.0003 * sin(3 * m);
+        const l = m + (c + 282.9372) * rad;
+        const noon = mean + 0.0053 * sin(m) - 0.0069 * sin(2 * l) + 0.875 - day;
+        const tilt = Math.asin(sin(l) * sin(23.44 * rad));
+        const half =
+          Math.acos(
+            (sin(-0.833 * rad) - sin(lat) * sin(tilt)) / (cos(lat) * cos(tilt)),
+          ) /
+          (2 * PI);
+        return [(noon - half) * 1440, (noon + half) * 1440];
+      }
       function light() {
-        const h = (new Date().getUTCHours() + 9) % 24;
+        const now = (Date.now() / 60000 + 540) % 1440;
+        const [rise, set] = daylight();
         document.body.dataset.t =
-          h < 5 || h >= 20
+          now < rise - 30 || now >= set + 30
             ? "night"
-            : h < 9
+            : now < 540
               ? "morning"
-              : h < 16
+              : now < set - 90
                 ? "day"
                 : "sunset";
       }
@@ -1155,11 +1185,434 @@
             }
           }
 
+          const ground = { left: 0, top: 0, w: 1, h: 1 };
+          const toHero = (x, y) => [
+            ground.left + (x / 1400) * ground.w,
+            ground.top + (y / 400) * ground.h,
+          ];
+          const toSea = (px, py) => [
+            ((px - ground.left) / ground.w) * 1400,
+            ((py - ground.top) / ground.h) * 400,
+          ];
+
+          function ripple(x, y) {
+            const size = 0.55 + 0.75 * ((y - TOP) / DEEP);
+            ring(x, y, size * 0.6);
+            ring(x, y, size, 220);
+            ring(x, y, size * 1.5, 480);
+          }
+          hero.addEventListener("click", (event) => {
+            const box = hero.getBoundingClientRect();
+            const [x, y] = toSea(event.clientX - box.left, event.clientY - box.top);
+            if (!awake || y < TOP + 3 || hidden(x, y)) return;
+            if (bay.childElementCount < 24) ripple(x, y);
+          });
+
+          const airs = new Set();
+          let glows = [];
+          function sizeAir({ el, ctx }) {
+            const w = hero.clientWidth;
+            const h = hero.clientHeight;
+            const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / (w * h)));
+            el.width = Math.round(w * ratio);
+            el.height = Math.round(h * ratio);
+            ctx.scale(ratio, ratio);
+          }
+          function openAir(step, behind = false) {
+            return new Promise((done) => {
+              const el = document.createElement("canvas");
+              el.className = "air";
+              if (behind) sky.append(el);
+              else scene.after(el);
+              const air = { el, ctx: el.getContext("2d"), step, age: 0, done };
+              sizeAir(air);
+              airs.add(air);
+              stir();
+            });
+          }
+          function stepAir(dt) {
+            glows = [];
+            for (const air of airs) {
+              air.age += dt;
+              air.ctx.clearRect(0, 0, hero.clientWidth, hero.clientHeight);
+              if (air.step(air.ctx, air.age, dt)) continue;
+              air.el.remove();
+              airs.delete(air);
+              air.done();
+            }
+          }
+
+          const PETAL = new Path2D(
+            "M0 6C-4.6 2.6 -4.8 -3 -2 -6L0 -4.4L2 -6C4.8 -3 4.6 2.6 0 6Z",
+          );
+          const LEAF = new Path2D(
+            "M0 9L.5 4.2L3.4 5.4L3 3.6L7.2 2.6L5.6 1L8.8 -2.4L5.4 -2.2L5.2 -4L2.4 -1.8L2.9 -6L1.4 -5.2L0 -9L-1.4 -5.2L-2.9 -6L-2.4 -1.8L-5.2 -4L-5.4 -2.2L-8.8 -2.4L-5.6 1L-7.2 2.6L-3 3.6L-3.4 5.4L-.5 4.2Z",
+          );
+          const kinds = {
+            sakura: {
+              count: 34,
+              colors: ["#f3a9bd", "#f8c5d2", "#ee93ad"],
+              size: [0.8, 1.15],
+              pace: 1,
+              sway: 26,
+              shape: PETAL,
+              float: 2.6,
+            },
+            momiji: {
+              count: 22,
+              colors: ["#c8412c", "#e2762b", "#dca03a", "#a93526"],
+              size: [0.75, 1.1],
+              pace: 1.05,
+              sway: 30,
+              shape: LEAF,
+              float: 4,
+            },
+            snow: { count: 90, colors: ["#fff"], size: [1.1, 2.6], pace: 0.85, sway: 12 },
+          };
+
+          function fall(name) {
+            const kind = kinds[name];
+            const w = hero.clientWidth;
+            const total = Math.round(kind.count * Math.min(2, Math.max(1, w / 560)));
+            const speed = hero.clientHeight / 7.4;
+            const bits = Array.from({ length: total }, (_, i) => {
+              const early = i < total * 0.45;
+              const y = rand(TOP + 14, 396);
+              return {
+                x: rand(0, w * 1.12),
+                y: early ? rand(0.02, 0.6) * hero.clientHeight : -16,
+                land: y,
+                near: 0.6 + 0.6 * ((y - TOP) / DEEP),
+                wait: early ? rand(0, 0.8) : rand(0.3, 6),
+                age: 0,
+                size: rand(...kind.size),
+                pace: rand(0.82, 1.2),
+                color: kind.colors[i % kind.colors.length],
+                angle: rand(0, 6.28),
+                spin: rand(-1.4, 1.4),
+                phase: rand(0, 6.28),
+                down: 0,
+              };
+            });
+            const dark = time() === "night";
+            const marks = [];
+            return openAir((ctx, age, dt) => {
+              let left = 0;
+              const last = Math.min(1, (16 - age) / 2.5);
+              ctx.strokeStyle = "#fff3c5";
+              ctx.lineWidth = 1.2;
+              for (const mark of marks) {
+                mark.age += dt / 1.6;
+                if (mark.age >= 1) continue;
+                const r = mark.r * (1 - (1 - mark.age) ** 2);
+                ctx.globalAlpha = Math.max(0, 0.75 * (1 - mark.age) * last);
+                ctx.beginPath();
+                ctx.ellipse(mark.x, mark.y, r, r * 0.22, 0, 0, 6.29);
+                ctx.stroke();
+              }
+              for (const bit of bits) {
+                if (bit.gone) continue;
+                left++;
+                if (age < bit.wait) continue;
+                bit.age += dt;
+                let alpha = Math.min(1, bit.age / 0.6);
+                if (!bit.down) {
+                  bit.y += speed * kind.pace * bit.pace * bit.near * dt;
+                  bit.x +=
+                    (Math.sin(bit.age * 1.5 + bit.phase) * kind.sway - 9) * bit.near * dt;
+                  bit.angle += bit.spin * dt;
+                  const [sx, sy] = toSea(bit.x, bit.y);
+                  if (sy >= bit.land) {
+                    bit.down = bit.age;
+                    bit.wet = !hidden(sx, bit.land);
+                    if (bit.wet && kind.float)
+                      marks.push({ x: bit.x, y: bit.y, r: 22 * bit.near, age: 0 });
+                  }
+                } else {
+                  const stay = kind.float && bit.wet ? kind.float : 0.5;
+                  const rest = bit.age - bit.down;
+                  alpha = Math.min(1, (stay - rest) / Math.min(stay, 1.4));
+                  if (rest >= stay) {
+                    bit.gone = true;
+                    continue;
+                  }
+                  if (bit.wet) bit.x -= 4 * dt;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, alpha * last);
+                ctx.translate(bit.x, bit.y);
+                ctx.fillStyle = bit.color;
+                if (!kind.shape && !dark) {
+                  const veil = Math.max(0, 1 - (bit.y / hero.clientHeight) * 1.7);
+                  ctx.fillStyle = `rgb(${255 - 72 * veil}, ${255 - 48 * veil}, ${255 - 32 * veil})`;
+                }
+                const r = bit.size * bit.near;
+                if (kind.shape) {
+                  const flat = bit.down && bit.wet;
+                  ctx.scale(r, flat ? r * 0.45 : r);
+                  ctx.rotate(bit.angle);
+                  if (!flat) ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(bit.age * 1.9 + bit.phase)));
+                  ctx.fill(kind.shape);
+                } else {
+                  ctx.beginPath();
+                  ctx.arc(0, 0, r, 0, 6.29);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+              return left > 0 && age < 16;
+            });
+          }
+
+          function fireflies() {
+            const spots = [
+              [350, 590, 238, 322],
+              [970, 1270, 246, 340],
+              [60, 340, 180, 300],
+            ];
+            const total = hero.clientWidth > 700 ? 26 : 16;
+            const flies = Array.from({ length: total }, (_, i) => {
+              const [x0, x1, y0, y1] = spots[total > 16 ? i % 3 : i % 2];
+              return {
+                x: rand(x0, x1),
+                y: rand(y0, y1),
+                a: rand(0, 6.28),
+                b: rand(0, 6.28),
+                beat: rand(-0.35, 0.35),
+                size: rand(0.75, 1.2),
+              };
+            });
+            const r = 13;
+            return openAir((ctx, age) => {
+              const veil = Math.min(1, age / 1.5, (15.5 - age) / 2.5);
+              for (const fly of flies) {
+                const x = fly.x + 26 * Math.sin(age * 0.42 + fly.a) + 7 * Math.sin(age * 1.3 + fly.b);
+                const y = fly.y + 15 * Math.sin(age * 0.55 + fly.b);
+                const beat = Math.max(0, Math.sin((age + fly.beat) * 2.4));
+                const gain = veil * (0.08 + 0.92 * beat * beat);
+                if (gain <= 0.01) continue;
+                const [px, py] = toHero(x, y);
+                const light = ctx.createRadialGradient(px, py, 0, px, py, r * fly.size);
+                light.addColorStop(0, "#fbffd2");
+                light.addColorStop(0.14, "#e2fb7a");
+                light.addColorStop(0.4, "rgba(200, 240, 90, 0.3)");
+                light.addColorStop(1, "rgba(190, 235, 80, 0)");
+                ctx.globalAlpha = gain;
+                ctx.fillStyle = light;
+                ctx.fillRect(px - 20, py - 20, 40, 40);
+                glows.push({ x, y: y + 24, reach: 46, gain: gain * 0.5, color: "#d8f56f" });
+              }
+              ctx.globalAlpha = 1;
+              return age < 15.5;
+            });
+          }
+
+          function dragonflies() {
+            const w = hero.clientWidth;
+            const h = hero.clientHeight;
+            const flock = Array.from({ length: w > 700 ? 9 : 6 }, (_, i) => {
+              const stops = Array.from({ length: 5 }, (_, k) => [
+                w * (0.9 - k * 0.2 + rand(-0.1, 0.1)),
+                h * rand(0.4, 0.74),
+              ]);
+              return {
+                stops: [[w + 40, h * rand(0.4, 0.65)], ...stops, [-50, h * rand(0.35, 0.6)]],
+                wait: i * 0.35,
+                leg: rand(1.9, 2.2),
+                size: rand(0.8, 1.15),
+                phase: rand(0, 6.28),
+              };
+            });
+            return openAir((ctx, age) => {
+              let left = 0;
+              flock.forEach((fly) => {
+                const t = (age - fly.wait) / fly.leg;
+                const k = Math.floor(t);
+                if (k >= fly.stops.length - 1) return;
+                left++;
+                if (t < 0) return;
+                const [x0, y0] = fly.stops[k];
+                const [x1, y1] = fly.stops[k + 1];
+                const p = Math.min(1, (t - k) / 0.6);
+                const ease = p * p * (3 - 2 * p);
+                const x = x0 + (x1 - x0) * ease;
+                const y = y0 + (y1 - y0) * ease + 3 * Math.sin(age * 3 + fly.phase);
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(fly.size * (x1 > x0 ? -1 : 1), fly.size);
+                ctx.rotate(-0.12 + 0.2 * Math.sin(p * Math.PI));
+                ctx.lineCap = "round";
+                ctx.strokeStyle = "#b52f1c";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(1, 0);
+                ctx.quadraticCurveTo(9, -1.2, 17, 1);
+                ctx.stroke();
+                ctx.fillStyle = "#8c2416";
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 3.4, 2.3, 0, 0, 6.29);
+                ctx.arc(-4.4, -0.3, 2, 0, 6.29);
+                ctx.fill();
+                ctx.fillStyle = "rgba(255, 250, 238, 0.72)";
+                ctx.strokeStyle = "rgba(110, 60, 50, 0.55)";
+                ctx.lineWidth = 0.5;
+                const beat = 0.22 * Math.sin(age * 41 + fly.phase);
+                for (const [turn, long] of [
+                  [-1.9 + beat, 13],
+                  [-1.15 - beat, 12],
+                  [1.75 - beat, 9],
+                ]) {
+                  ctx.save();
+                  ctx.rotate(turn);
+                  ctx.beginPath();
+                  ctx.ellipse(long / 2 + 1, 0, long / 2, 1.8, 0, 0, 6.29);
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                }
+                ctx.restore();
+              });
+              return left > 0;
+            });
+          }
+
+          function fireworks() {
+            const w = hero.clientWidth;
+            const h = hero.clientHeight;
+            const wide = w > 700;
+            const inks = [
+              ["#ffd98a", "#ff9a5c"],
+              ["#ff8fa3", "#ffd1dc"],
+              ["#8fd6ff", "#d9f3ff"],
+              ["#b6f09c", "#fff3b0"],
+              ["#d3a8ff", "#ffc2e8"],
+            ];
+            const big = wide ? Math.min(150, w * 0.085) : w * 0.165;
+            const shells = Array.from({ length: 9 }, (_, i) => ({
+              at: 0.2 + i * 1.15 + rand(0, 0.25),
+              x: w * (wide ? rand(0.56, 0.68) : rand(0.2, 0.58)),
+              y: h * (wide ? rand(0.18, 0.4) : rand(0.43, 0.54)),
+              r: big * (i === 8 ? 1.3 : rand(0.75, 1.05)),
+              ink: inks[(i * 2) % inks.length],
+              turn: rand(0, 6.28),
+            }));
+            const RISE = 1.1;
+            const LIFE = 1.9;
+            return openAir((ctx, age) => {
+              const sea = toHero(0, TOP)[1];
+              ctx.lineCap = "round";
+              for (const s of shells) {
+                const t = age - s.at;
+                if (t < 0 || t > RISE + LIFE) continue;
+                if (t < RISE) {
+                  const p = 1 - (1 - t / RISE) ** 2;
+                  const y = sea + (s.y - sea) * p;
+                  ctx.globalAlpha = 0.8 * (1 - t / RISE) + 0.15;
+                  ctx.strokeStyle = s.ink[0];
+                  ctx.lineWidth = 1.6;
+                  ctx.beginPath();
+                  ctx.moveTo(s.x, y + 14 * (1 - p) + 3);
+                  ctx.lineTo(s.x, y);
+                  ctx.stroke();
+                  continue;
+                }
+                const q = t - RISE;
+                const fade = 1 - (q / LIFE) ** 2;
+                const spread = (v) => 1 - Math.exp(-3.2 * Math.max(0, v));
+                const drop = 16 * q * q;
+                ctx.globalAlpha = fade;
+                [
+                  [36, 1, s.ink[0], 2],
+                  [28, 0.72, s.ink[1], 1.6],
+                  [16, 0.42, s.ink[0], 1.6],
+                ].forEach(([n, part, ink, thick]) => {
+                  ctx.strokeStyle = ink;
+                  ctx.lineWidth = thick;
+                  ctx.beginPath();
+                  for (let i = 0; i < n; i++) {
+                    const a = s.turn + (i / n) * 6.283;
+                    const far = s.r * part * (0.94 + 0.06 * Math.sin(i * 5));
+                    const r0 = far * spread(q - 0.2);
+                    const r1 = far * spread(q) + 0.1;
+                    ctx.moveTo(s.x + Math.cos(a) * r0, s.y + Math.sin(a) * r0 + drop);
+                    ctx.lineTo(s.x + Math.cos(a) * r1, s.y + Math.sin(a) * r1 + drop);
+                  }
+                  ctx.stroke();
+                });
+                const x = toSea(s.x, 0)[0];
+                const gain = fade * Math.min(1, q * 6);
+                glows.push({ x, reach: 105, gain, color: s.ink[0] });
+              }
+              ctx.globalAlpha = 1;
+              return age < shells[8].at + RISE + LIFE;
+            }, true);
+          }
+
+          function today() {
+            const now = new Date(Date.now() + 9 * 3600000);
+            return {
+              date: (now.getUTCMonth() + 1) * 100 + now.getUTCDate(),
+              h: now.getUTCHours(),
+              m: now.getUTCMinutes(),
+            };
+          }
+          function season() {
+            const { date } = today();
+            const slot = time();
+            if (date === 101 && slot === "morning") return;
+            if (date >= 321 && date <= 420) fall("sakura");
+            else if (date >= 521 && date <= 620 && slot === "night") fireflies();
+            else if (date >= 901 && date <= 930 && slot === "sunset") dragonflies();
+            else if (date >= 1021 && date <= 1130) fall("momiji");
+            else if (date >= 1221 || date <= 229) fall("snow");
+          }
+          function summer() {
+            const { date } = today();
+            return date >= 701 && date <= 831;
+          }
+
+          const orb = hero.querySelector(".sun");
+          let dawn = 1;
+          let risen = false;
+          async function sunrise() {
+            risen = true;
+            dawn = 0;
+            orb.style.transform = "";
+            const start = performance.now();
+            const glow = setInterval(() => {
+              dawn = Math.min(1, (performance.now() - start) / 20000);
+            }, 200);
+            await orb.animate(
+              [
+                { transform: "translate(-50%, 140%)" },
+                { transform: "translate(-50%, 0)" },
+              ],
+              { duration: 22000, easing: "cubic-bezier(0.3, 0.4, 0.5, 1)" },
+            ).finished;
+            clearInterval(glow);
+            dawn = 1;
+          }
+          function newYear() {
+            const { date, h, m } = today();
+            if (risen) return;
+            if (date !== 101 || time() !== "morning") {
+              dawn = 1;
+              orb.style.transform = "";
+              return;
+            }
+            if (h * 60 + m >= Math.floor(daylight()[0])) sunrise();
+            else {
+              dawn = 0;
+              orb.style.transform = "translate(-50%, 140%)";
+            }
+          }
+
           const acts = {
             morning: fish,
             day: () => (Math.random() < 0.5 ? rainbow() : porpoise()),
             sunset: birds,
-            night: shower,
+            night: () =>
+              summer() && Math.random() < 0.5 ? fireworks() : shower(),
           };
           let busy = false;
           async function lucky() {
@@ -1182,9 +1635,9 @@
 
           let shown = "";
           function clock() {
-            const now = new Date(Date.now() + 9 * 3600000);
-            const h = now.getUTCHours();
-            const m = now.getUTCMinutes();
+            light();
+            newYear();
+            const { h, m } = today();
             const digits = `${h}${String(m).padStart(2, "0")}`;
             if (/^(\d)\1+$/.test(digits) || (h > 9 && h === m)) {
               if (digits !== shown) lucky();
@@ -1233,6 +1686,12 @@
           function fit() {
             const box = scene.getBoundingClientRect();
             const phone = matchMedia("(max-width: 700px)").matches;
+            const frame = hero.getBoundingClientRect();
+            ground.left = box.left - frame.left;
+            ground.top = box.top - frame.top;
+            ground.w = box.width;
+            ground.h = box.height;
+            airs.forEach(sizeAir);
             view.left = phone ? 340.5 : 0;
             view.span = phone ? 946 : 1400;
             const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -1297,6 +1756,7 @@
               const mid = x + w / 2;
               let y = wave.y;
               let a = wave.a * (1 + (0.5 * flash - 0.2) * vigor);
+              if (wave.a > 0.5) a *= 0.2 + 0.8 * dawn;
               for (const star of lit.meteor) {
                 const far = (mid - star.x) / (45 + 60 * wave.depth);
                 a += star.gain * 0.75 * Math.exp(-far * far);
@@ -1309,6 +1769,18 @@
                 y -= hit * 3;
               }
               if (a > 0.02) dash(x, y, w, wave.h, a);
+              for (const glow of glows) {
+                const far = Math.hypot(
+                  mid - glow.x,
+                  glow.y ? (wave.y - glow.y) * 2 : 0,
+                );
+                const hit =
+                  glow.gain * Math.exp(-((far / glow.reach) ** 2)) * 0.9;
+                if (hit < 0.03) continue;
+                ctx.fillStyle = glow.color;
+                dash(x, y, w, wave.h, hit);
+                ctx.fillStyle = "#fff3c5";
+              }
             }
             for (const bow of lit.rainbow)
               for (let y = 5, row = 0; y < 128; y += 6.5, row++)
@@ -1350,9 +1822,11 @@
           let pause = 0;
           let frame = 0;
           function flow(now) {
-            const live = Boolean(sky.firstChild || bay.firstChild);
-            const step = Math.min(Math.max(now - before, 0), 200) / SETTLE;
+            const lapse = Math.min(Math.max(now - before, 0), 200);
+            const step = lapse / SETTLE;
             before = now;
+            stepAir(lapse / 1000);
+            const live = Boolean(sky.firstChild || bay.firstChild || airs.size);
             const busy = live || now - touched < REST;
             vigor = busy ? Math.min(1, vigor + step) : Math.max(0, vigor - step);
             draw(now / 1000);
@@ -1389,6 +1863,7 @@
           }).observe(scene);
 
           let gift = Math.random() < 0.1;
+          let fresh = true;
           let seen = false;
           function update() {
             const on = seen && !document.hidden && !calm.matches;
@@ -1403,6 +1878,15 @@
             touch();
             later("star", star, rand(4000, 15000));
             clock();
+            if (fresh)
+              later(
+                "season",
+                () => {
+                  fresh = false;
+                  season();
+                },
+                600,
+              );
             if (gift)
               later(
                 "gift",
