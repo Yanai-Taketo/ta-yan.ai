@@ -653,7 +653,8 @@
         margin-top: 8px;
       }
       .sideworks > div,
-      .entry {
+      .entry,
+      #techlog-posts p {
         border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
         padding: 16px 0;
       }
@@ -689,6 +690,10 @@
       }
       .entry span {
         grid-column: 2;
+        font-size: 14px;
+      }
+      #techlog-posts p {
+        margin: 0;
         font-size: 14px;
       }
       #skills {
@@ -2285,42 +2290,18 @@
           個人ブログ「テックろぐ」に書いた、日々の開発やトラブル解決の記録です。
         </p>
         <div id="techlog-posts">
-          <a class="entry" href="https://techlog.ta-yan.ai/202612211110/"
-            ><time datetime="2026-12-21">2026.12.21</time
-            ><b>ミラーポートを設定したはずが、別のHUBに設定していた件</b
-            ><span
-              >アライドテレシスのHUBでミラーポートを設定してもパケットが転送されず、調べてみると同一ネットワーク上の別のHUBに設定していました。管理用IPアドレスの重複に気付いたきっかけと対処方法を備忘録として残します。</span
-            ></a
-          ><a class="entry" href="https://techlog.ta-yan.ai/202612201109/"
-            ><time datetime="2026-12-20">2026.12.20</time
-            ><b
-              >気象庁XMLをC#で処理し、約2KBで防災情報を届ける ― bosai.ne.jp /
-              ktai.bosai.ne.jp</b
-            ><span
-              >気象庁の防災情報XMLをWebSocketで受信し、C#・Azure SQL
-              Database・Cloudflareで配信する個人開発の防災サイト。bosai.ne.jpと約2KBの軽量版ktai.bosai.ne.jpの仕組み、冗長化、キャッシュ設計を紹介します。</span
-            ></a
-          ><a class="entry" href="https://techlog.ta-yan.ai/202608231108/"
-            ><time datetime="2026-08-23">2026.08.23</time
-            ><b
-              >個人メールを「さくら → Cloudflare Email Routing →
-              Fastmail」に移行した話</b
-            ><span
-              >サービスごとに別のメールアドレスを登録する運用のため、個人メールをさくらのレンタルサーバー→Cloudflare
-              Email
-              Routing→Fastmailへ移行した記録。転送遅延で2段階認証が通らない、登録アドレスから送信できないといった課題と解決策をまとめました。</span
-            ></a
-          >
+          <p role="status">
+            <noscript>記事を読み込めませんでした。</noscript>
+          </p>
         </div>
         <script>
           (() => {
             const list = document.querySelector("#techlog-posts");
+            const status = list.querySelector("p");
             const source = "https://techlog.ta-yan.ai/rss.xml";
-            const cacheKey = "techlog:rss:v1";
             const local = ["localhost", "127.0.0.1"].includes(
               location.hostname,
             );
-            if (location.protocol === "file:") return;
             const format = new Intl.DateTimeFormat("sv-SE", {
               timeZone: "Asia/Tokyo",
               year: "numeric",
@@ -2352,7 +2333,6 @@
                 .slice(0, 3);
             }
             function render(posts) {
-              if (!posts.length) return;
               const fragment = document.createDocumentFragment();
               for (const post of posts) {
                 const entry = document.createElement("a");
@@ -2371,8 +2351,9 @@
               list.replaceChildren(fragment);
             }
             try {
-              render(select(JSON.parse(localStorage.getItem(cacheKey))));
+              localStorage.removeItem("techlog:rss:v1");
             } catch {}
+            status.textContent = "読み込んでいます…";
             let busy = false;
             async function update() {
               if (busy || document.hidden) return;
@@ -2386,12 +2367,13 @@
                   cache: "no-cache",
                   referrerPolicy: "no-referrer",
                 });
-                if (!res.ok) return;
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const xml = new DOMParser().parseFromString(
                   await res.text(),
                   "application/xml",
                 );
-                if (xml.querySelector("parsererror")) return;
+                if (xml.querySelector("parsererror"))
+                  throw new Error("Invalid RSS");
                 const posts = select(
                   Array.from(
                     xml.querySelectorAll("rss > channel > item"),
@@ -2407,11 +2389,10 @@
                     },
                   ),
                 );
-                if (!posts.length) return;
+                if (!posts.length) throw new Error("No entries");
                 render(posts);
-                localStorage.setItem(cacheKey, JSON.stringify(posts));
               } catch {
-                /* Preserve the last successful list or the embedded entries. */
+                status.textContent = "記事を読み込めませんでした。";
               } finally {
                 clearTimeout(timer);
                 busy = false;
