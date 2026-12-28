@@ -273,8 +273,19 @@
       .scene .twinkle {
         height: 30.5%;
       }
-      .wave {
-        stroke: #fff3c5;
+      .scene canvas {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 49.75%;
+        width: 100%;
+        height: 50.75%;
+      }
+      .drawn canvas {
+        display: block;
+      }
+      .drawn .waves {
+        display: none;
       }
       .sky,
       .bay {
@@ -289,38 +300,19 @@
         font-size: clamp(11px, 1.1vw, 18px);
       }
       @media (prefers-reduced-motion: no-preference) {
-        .wave {
-          animation:
-            blink var(--blink) infinite alternate,
-            drift var(--drift) infinite alternate;
-        }
         .twinkle {
-          animation: twinkle 2.5s steps(20) infinite alternate;
+          animation: twinkle 2.5s steps(10) infinite alternate;
         }
         .twinkle + .twinkle {
           animation-duration: 3.75s;
-          animation-timing-function: steps(30);
+          animation-timing-function: steps(15);
         }
         .twinkle + .twinkle + .twinkle {
           animation-duration: 5s;
-          animation-timing-function: steps(40);
+          animation-timing-function: steps(20);
         }
-        .rest .wave,
         .rest .twinkle {
           animation-play-state: paused;
-        }
-      }
-      @keyframes blink {
-        from {
-          opacity: 0.35;
-        }
-      }
-      @keyframes drift {
-        from {
-          transform: translateX(calc(var(--move) * -1));
-        }
-        to {
-          transform: translateX(var(--move));
         }
       }
       @keyframes twinkle {
@@ -370,6 +362,10 @@
         opacity: 0;
       }
       @media (max-width: 700px) {
+        .scene canvas {
+          left: 24.324%;
+          width: 67.568%;
+        }
         .rainbow {
           left: 12%;
           bottom: 25.4%;
@@ -906,6 +902,53 @@
               d="M0 67Q92 30 204 109T337 156Q372 163 423 193Q495 173 532 181Q595 144 626 157T730 201H0M772 201Q833 190 867 169T936 170L1014 201M1092 202Q1157 184 1212 147T1400 86V206Z"
             />
             <path fill="url(#sea)" d="M0 199H1400V400H0Z" />
+            <g class="waves" stroke="#fff3c5">
+              <path
+                d="M1165 236h59 M468 386h42 M941 396h23 M1315 344h11 M70 352h35 M60 327h35 M1196 342h16 M970 329h12 M703 300h31 M144 280h59 M37 274h15 M80 284h31 M256 239h26 M567 319h11 M1185 283h24 M450 264h6 M1254 246h10 M449 367h8 M1047 242h54 M999 361h18 M1093 355h31 M1285 209h43 M625 392h49 M1369 360h38 M1114 377h24 M1248 293h52 M675 358h50 M443 394h48 M353 358h11 M1187 342h29 M560 212h54 M571 392h48"
+                stroke-width="1"
+                opacity="0.28"
+              />
+              <path
+                d="M1014 232h53 M58 326h58 M4 357h49 M454 337h53 M1372 331h17 M1361 308h16 M1066 243h58 M846 331h36 M1382 303h41 M213 328h47 M1023 331h6 M1381 270h11 M1102 244h18 M1036 355h58 M210 392h32 M518 342h50 M21 208h55 M1301 207h5 M306 247h14 M914 376h56 M363 203h38 M493 315h59 M637 271h42 M1116 245h27 M1030 313h48 M624 291h39 M7 336h48 M1071 380h47 M818 345h16 M282 237h50 M482 261h57 M675 301h45 M1209 352h16"
+                stroke-width="2"
+                opacity="0.28"
+              />
+              <path
+                d="M777 368h55 M477 343h27 M1049 300h56 M1228 319h6 M1378 210h9 M594 290h9 M884 357h57 M813 206h14 M1057 363h33 M611 217h13 M17 235h40 M410 298h27 M82 218h10 M1168 221h40 M1256 205h47 M235 307h57 M1201 263h31 M342 317h48 M728 371h21 M548 220h40 M960 328h60 M283 350h42 M1308 377h51 M951 244h43 M513 241h32 M1054 300h59 M354 254h23 M221 274h56 M773 367h29 M683 262h22 M1142 332h52 M820 281h20 M1395 385h24 M161 256h7 M31 209h29 M777 346h21 M1301 366h20 M363 266h11 M876 254h59"
+                stroke-width="1"
+                opacity="0.15"
+              />
+              <path
+                d="M45 209h6 M443 299h32 M898 224h47 M348 367h15 M408 205h39 M551 319h47 M224 270h56 M519 229h51 M943 347h15 M1380 348h32 M1094 377h36 M1001 356h13 M747 270h23 M1114 227h44 M671 330h9 M423 234h14 M1276 282h56 M612 247h32 M171 270h13 M508 273h29 M1082 250h33 M1301 273h43 M688 305h60 M42 363h31 M150 398h57 M336 207h37 M623 356h18 M500 358h59 M388 270h9 M908 350h42 M536 357h34 M92 249h8 M819 252h15 M1099 211h8 M1147 356h45 M1120 292h31 M1098 384h32 M547 384h52"
+                stroke-width="3"
+                opacity="0.15"
+              />
+              <path
+                d="M681 232h51 M1022 352h59 M1259 382h42 M1052 305h27 M3 290h39 M1080 267h15 M603 367h34 M324 278h31 M440 266h55 M1053 229h58 M899 340h59 M994 268h6 M38 348h8 M567 268h30 M844 384h26 M613 278h59 M1395 328h30 M1024 221h28 M253 202h33 M1230 320h58 M507 328h45 M541 291h56 M1045 271h11 M727 219h9 M190 378h30 M1337 278h52 M1082 382h57 M654 324h29"
+                stroke-width="3"
+                opacity="0.28"
+              />
+              <path
+                d="M114 311h35 M29 317h53 M1036 316h48 M276 346h26 M696 288h12 M425 227h46 M801 317h25 M649 218h43 M407 280h20 M183 273h53 M1176 368h46 M628 301h7 M1367 214h20 M810 204h58 M1013 282h48 M1052 357h41 M185 336h56 M337 303h25 M427 233h41 M27 347h39 M1399 389h41 M813 364h55 M992 268h15 M824 361h25 M813 260h25 M1357 289h58 M1013 261h33 M528 385h26 M1335 320h58 M389 225h6"
+                stroke-width="2"
+                opacity="0.15"
+              />
+              <path
+                d="M1174 365h35 M1059 303h53 M995 330h26 M1074 228h38 M1170 386h59 M1038 292h38 M1062 264h49 M898 393h56 M1100 398h31 M1084 360h39 M1046 254h38 M1037 326h17 M1001 305h42 M1203 319h49 M1058 366h5 M974 341h46 M1035 343h57 M1104 306h43 M1109 352h13 M1049 243h32 M1014 296h47 M1058 202h8 M1115 290h11 M959 247h35 M899 328h45 M1023 228h5 M1073 216h39 M1080 306h40 M1071 355h58 M1065 391h42 M1029 317h25 M1043 378h13 M1125 396h25 M1056 224h45 M1063 346h17 M1073 359h22 M1049 231h48 M1059 386h45 M1076 263h5 M1022 305h10 M1022 258h8"
+                stroke-width="3"
+                opacity="0.57"
+              />
+              <path
+                d="M1099 296h11 M1121 316h10 M1058 285h10 M1052 210h21 M1025 390h13 M1033 302h42 M1028 381h58 M1016 296h31 M1042 213h39 M1144 308h24 M1033 240h55 M1157 348h9 M963 273h52 M1075 236h59 M1179 296h30 M1044 209h14 M1037 257h60 M1045 207h42 M998 310h17 M1075 387h9 M1077 306h54 M1005 310h7 M1061 232h52 M1027 350h37 M1043 203h55 M1110 364h52 M995 398h12 M1095 292h14 M1064 239h21 M1051 234h42 M1046 307h52 M1154 378h22 M1058 287h50 M989 304h50 M1085 266h11 M1073 257h39 M1080 343h48 M1034 373h48 M1054 214h10 M1018 233h47 M967 357h59 M1079 244h38 M1044 308h39 M1060 256h60 M950 370h50 M1186 332h22 M1036 332h14 M1038 271h22 M1098 256h36 M924 328h35 M1042 207h57 M1179 362h60 M1076 294h30 M1072 284h12 M1043 366h60 M984 349h41 M991 339h30"
+                stroke-width="2"
+                opacity="0.57"
+              />
+              <path
+                d="M1052 212h47 M1085 299h24 M946 310h58 M1047 392h15 M1062 234h41 M1064 204h38 M1054 222h42 M1004 320h37 M1058 377h12 M1055 270h50 M1073 222h59 M999 328h60 M1155 333h36 M1061 371h41 M1053 206h10 M1061 225h14 M1074 388h6 M1167 368h51 M1029 277h30 M1066 229h49 M1011 314h11 M1051 382h21 M981 355h43 M1058 232h21 M1101 381h12 M1016 347h25 M1012 270h6 M1017 286h27 M1070 212h27 M1048 225h25 M1032 270h38 M988 332h12"
+                stroke-width="1"
+                opacity="0.57"
+              />
+            </g>
           </svg>
           <svg class="twinkle stars" viewBox="0 0 1400 122" preserveAspectRatio="none" fill="#fff6dd">
             <use href="#stars-1" />
@@ -916,101 +959,9 @@
           <svg class="twinkle stars" viewBox="0 0 1400 122" preserveAspectRatio="none" fill="#fff6dd">
             <use href="#stars-3" />
           </svg>
-          <svg class="wave ripples" viewBox="-10 196 1460 55" preserveAspectRatio="none" style="left: -0.714%; top: 49.000%; width: 104.286%; height: 13.750%; --blink: 5s steps(40); --drift: 6s steps(48); --move: -1.5px">
-            <path d="M1256 205h47 M1378 210h9 M513 241h32 M951 244h43" stroke-width="1" opacity="0.15" />
-            <path d="M1367 214h20 M389 225h6" stroke-width="2" opacity="0.15" />
-            <path d="M45 209h6 M1099 211h8 M898 224h47 M519 229h51 M423 234h14 M612 247h32" stroke-width="3" opacity="0.15" />
-            <path d="M560 212h54 M256 239h26 M1254 246h10" stroke-width="1" opacity="0.28" />
-            <path d="M363 203h38 M21 208h55 M282 237h50 M1066 243h58 M1102 244h18 M306 247h14" stroke-width="2" opacity="0.28" />
-            <path d="M253 202h33 M727 219h9 M681 232h51" stroke-width="3" opacity="0.28" />
-          </svg>
-          <svg class="wave ripples" viewBox="-10 196 1460 55" preserveAspectRatio="none" style="left: -0.714%; top: 49.000%; width: 104.286%; height: 13.750%; --blink: 6s steps(48); --drift: 5s steps(40); --move: 1.5px">
-            <path d="M813 206h14 M31 209h29 M611 217h13 M82 218h10 M548 220h40 M1168 221h40 M17 235h40" stroke-width="1" opacity="0.15" />
-            <path d="M810 204h58 M649 218h43 M425 227h46 M427 233h41" stroke-width="2" opacity="0.15" />
-            <path d="M408 205h39 M336 207h37 M1114 227h44 M92 249h8" stroke-width="3" opacity="0.15" />
-            <path d="M1285 209h43 M1165 236h59 M1047 242h54" stroke-width="1" opacity="0.28" />
-            <path d="M1301 207h5 M1014 232h53 M1116 245h27" stroke-width="2" opacity="0.28" />
-            <path d="M1024 221h28 M1053 229h58" stroke-width="3" opacity="0.28" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 196 380 55" preserveAspectRatio="none" style="left: 63.214%; top: 49.000%; width: 27.143%; height: 13.750%; --blink: 1.5s steps(12); --drift: 5s steps(40); --move: -1.5px">
-            <path d="M1053 206h10 M1054 222h42" stroke-width="1" opacity="0.57" />
-            <path d="M1042 207h57 M1052 210h21 M1042 213h39 M1061 232h52 M1075 236h59 M1033 240h55" stroke-width="2" opacity="0.57" />
-            <path d="M1058 202h8 M1073 216h39 M1023 228h5" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 196 380 55" preserveAspectRatio="none" style="left: 63.214%; top: 49.000%; width: 27.143%; height: 13.750%; --blink: 2s steps(16); --drift: 6s steps(48); --move: 1.5px">
-            <path d="M1052 212h47 M1066 229h49 M1058 232h21" stroke-width="1" opacity="0.57" />
-            <path d="M1044 209h14 M1054 214h10 M1018 233h47 M1051 234h42 M1064 239h21" stroke-width="2" opacity="0.57" />
-            <path d="M1056 224h45 M1049 231h48 M1049 243h32" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 196 380 55" preserveAspectRatio="none" style="left: 63.214%; top: 49.000%; width: 27.143%; height: 13.750%; --blink: 2.75s steps(22); --drift: 7s steps(56); --move: -1.5px">
-            <path d="M1064 204h38 M1070 212h27 M1073 222h59 M1048 225h25 M1061 225h14 M1062 234h41" stroke-width="1" opacity="0.57" />
-            <path d="M1043 203h55 M1045 207h42 M1079 244h38" stroke-width="2" opacity="0.57" />
-            <path d="M1074 228h38 M959 247h35" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave ripples" viewBox="-10 247 1460 74" preserveAspectRatio="none" style="left: -0.714%; top: 61.750%; width: 104.286%; height: 18.500%; --blink: 6s steps(48); --drift: 7s steps(56); --move: -3px">
-            <path d="M161 256h7 M363 266h11 M221 274h56 M342 317h48" stroke-width="1" opacity="0.15" />
-            <path d="M813 260h25 M1013 261h33 M992 268h15 M407 280h20 M696 288h12 M337 303h25 M114 311h35 M1036 316h48 M29 317h53" stroke-width="2" opacity="0.15" />
-            <path d="M819 252h15 M171 270h13 M388 270h9 M747 270h23 M508 273h29 M1301 273h43 M1276 282h56 M1120 292h31 M443 299h32 M688 305h60" stroke-width="3" opacity="0.15" />
-            <path d="M144 280h59 M1185 283h24 M1248 293h52 M703 300h31" stroke-width="1" opacity="0.28" />
-            <path d="M482 261h57 M1381 270h11 M624 291h39 M675 301h45 M1361 308h16" stroke-width="2" opacity="0.28" />
-            <path d="M613 278h59 M1337 278h52 M3 290h39" stroke-width="3" opacity="0.28" />
-          </svg>
-          <svg class="wave ripples" viewBox="-10 247 1460 74" preserveAspectRatio="none" style="left: -0.714%; top: 61.750%; width: 104.286%; height: 18.500%; --blink: 7s steps(56); --drift: 6s steps(48); --move: 3px">
-            <path d="M354 254h23 M876 254h59 M683 262h22 M1201 263h31 M820 281h20 M594 290h9 M410 298h27 M1049 300h56 M1054 300h59 M235 307h57 M1228 319h6" stroke-width="1" opacity="0.15" />
-            <path d="M183 273h53 M1013 282h48 M1357 289h58 M628 301h7 M801 317h25" stroke-width="2" opacity="0.15" />
-            <path d="M1082 250h33 M224 270h56 M551 319h47" stroke-width="3" opacity="0.15" />
-            <path d="M450 264h6 M37 274h15 M80 284h31 M567 319h11" stroke-width="1" opacity="0.28" />
-            <path d="M637 271h42 M1382 303h41 M1030 313h48 M493 315h59" stroke-width="2" opacity="0.28" />
-            <path d="M440 266h55 M1080 267h15 M567 268h30 M994 268h6 M1045 271h11 M324 278h31 M541 291h56 M1052 305h27" stroke-width="3" opacity="0.28" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 247 380 74" preserveAspectRatio="none" style="left: 63.214%; top: 61.750%; width: 27.143%; height: 18.500%; --blink: 1.75s steps(14); --drift: 6s steps(48); --move: -3px">
-            <path d="M1032 270h38 M1085 299h24" stroke-width="1" opacity="0.57" />
-            <path d="M1060 256h60 M1073 257h39 M1085 266h11 M1038 271h22 M963 273h52 M1058 285h10 M1095 292h14 M1077 306h54 M1046 307h52 M1121 316h10" stroke-width="2" opacity="0.57" />
-            <path d="M1076 263h5 M1059 303h53 M1001 305h42 M1029 317h25" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 247 380 74" preserveAspectRatio="none" style="left: 63.214%; top: 61.750%; width: 27.143%; height: 18.500%; --blink: 2.25s steps(18); --drift: 7s steps(56); --move: 3px">
-            <path d="M1012 270h6 M1055 270h50 M946 310h58 M1011 314h11" stroke-width="1" opacity="0.57" />
-            <path d="M1098 256h36 M1072 284h12 M1076 294h30 M1179 296h30 M1033 302h42 M1044 308h39 M1144 308h24 M998 310h17" stroke-width="2" opacity="0.57" />
-            <path d="M1062 264h49 M1115 290h11 M1022 305h10" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 247 380 74" preserveAspectRatio="none" style="left: 63.214%; top: 61.750%; width: 27.143%; height: 18.500%; --blink: 3s steps(24); --drift: 5s steps(40); --move: -3px">
-            <path d="M1029 277h30 M1017 286h27" stroke-width="1" opacity="0.57" />
-            <path d="M1037 257h60 M1058 287h50 M1016 296h31 M1099 296h11 M989 304h50 M1005 310h7" stroke-width="2" opacity="0.57" />
-            <path d="M1046 254h38 M1022 258h8 M1038 292h38 M1014 296h47 M1080 306h40 M1104 306h43 M1203 319h49" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave ripples" viewBox="-10 317 1460 86" preserveAspectRatio="none" style="left: -0.714%; top: 79.250%; width: 104.286%; height: 21.500%; --blink: 7s steps(56); --drift: 8s steps(64); --move: -4.5px">
-            <path d="M477 343h27 M1057 363h33 M1301 366h20 M1308 377h51 M1395 385h24" stroke-width="1" opacity="0.15" />
-            <path d="M1335 320h58 M27 347h39 M1052 357h41 M824 361h25 M813 364h55 M528 385h26 M1399 389h41" stroke-width="2" opacity="0.15" />
-            <path d="M908 350h42 M623 356h18 M536 357h34 M500 358h59 M42 363h31 M1094 377h36 M547 384h52" stroke-width="3" opacity="0.15" />
-            <path d="M970 329h12 M1196 342h16 M353 358h11 M1369 360h38 M999 361h18 M449 367h8 M625 392h49" stroke-width="1" opacity="0.28" />
-            <path d="M58 326h58 M846 331h36 M1372 331h17 M7 336h48 M454 337h53 M4 357h49 M1071 380h47 M210 392h32" stroke-width="2" opacity="0.28" />
-            <path d="M1230 320h58 M654 324h29 M1395 328h30 M1022 352h59 M190 378h30 M1082 382h57 M1259 382h42 M844 384h26" stroke-width="3" opacity="0.28" />
-          </svg>
-          <svg class="wave ripples" viewBox="-10 317 1460 86" preserveAspectRatio="none" style="left: -0.714%; top: 79.250%; width: 104.286%; height: 21.500%; --blink: 8s steps(64); --drift: 7s steps(56); --move: 4.5px">
-            <path d="M960 328h60 M1142 332h52 M777 346h21 M283 350h42 M884 357h57 M773 367h29 M777 368h55 M728 371h21" stroke-width="1" opacity="0.15" />
-            <path d="M185 336h56 M276 346h26 M1176 368h46" stroke-width="2" opacity="0.15" />
-            <path d="M671 330h9 M943 347h15 M1380 348h32 M1001 356h13 M1147 356h45 M348 367h15 M1098 384h32 M150 398h57" stroke-width="3" opacity="0.15" />
-            <path d="M60 327h35 M1187 342h29 M1315 344h11 M70 352h35 M1093 355h31 M675 358h50 M1114 377h24 M468 386h42 M571 392h48 M443 394h48 M941 396h23" stroke-width="1" opacity="0.28" />
-            <path d="M213 328h47 M1023 331h6 M518 342h50 M818 345h16 M1209 352h16 M1036 355h58 M914 376h56" stroke-width="2" opacity="0.28" />
-            <path d="M507 328h45 M899 340h59 M38 348h8 M603 367h34" stroke-width="3" opacity="0.28" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 317 380 86" preserveAspectRatio="none" style="left: 63.214%; top: 79.250%; width: 27.143%; height: 21.500%; --blink: 2s steps(16); --drift: 7s steps(56); --move: -4.5px">
-            <path d="M1004 320h37 M999 328h60 M1167 368h51 M1061 371h41 M1047 392h15" stroke-width="1" opacity="0.57" />
-            <path d="M1080 343h48 M1157 348h9 M1027 350h37 M967 357h59 M1034 373h48" stroke-width="2" opacity="0.57" />
-            <path d="M974 341h46 M1035 343h57 M1063 346h17 M1109 352h13 M1084 360h39 M1065 391h42 M1125 396h25" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 317 380 86" preserveAspectRatio="none" style="left: 63.214%; top: 79.250%; width: 27.143%; height: 21.500%; --blink: 2.5s steps(20); --drift: 6s steps(48); --move: 4.5px">
-            <path d="M1155 333h36 M1058 377h12 M1074 388h6" stroke-width="1" opacity="0.57" />
-            <path d="M924 328h35 M1036 332h14 M1186 332h22 M984 349h41 M1110 364h52 M950 370h50 M1154 378h22 M1028 381h58 M1075 387h9 M995 398h12" stroke-width="2" opacity="0.57" />
-            <path d="M995 330h26 M1174 365h35 M1058 366h5 M1170 386h59" stroke-width="3" opacity="0.57" />
-          </svg>
-          <svg class="wave glitter" viewBox="885 317 380 86" preserveAspectRatio="none" style="left: 63.214%; top: 79.250%; width: 27.143%; height: 21.500%; --blink: 3.25s steps(26); --drift: 8s steps(64); --move: -4.5px">
-            <path d="M988 332h12 M1016 347h25 M981 355h43 M1101 381h12 M1051 382h21" stroke-width="1" opacity="0.57" />
-            <path d="M991 339h30 M1179 362h60 M1043 366h60 M1025 390h13" stroke-width="2" opacity="0.57" />
-            <path d="M1037 326h17 M899 328h45 M1071 355h58 M1073 359h22 M1043 378h13 M1059 386h45 M898 393h56 M1100 398h31" stroke-width="3" opacity="0.57" />
-          </svg>
+          <canvas></canvas>
           <div class="bay"></div>
-          <svg viewBox="0 0 1400 400" preserveAspectRatio="none">
+          <svg class="isles" viewBox="0 0 1400 400" preserveAspectRatio="none">
             <path
               fill="var(--hill)"
               d="M0 89Q66 65 138 100T278 139Q304 135 373 175T524 217L0 225ZM479 242Q548 235 579 216Q632 190 669 212T782 240ZM981 224Q1082 207 1144 175T1238 144Q1276 133 1320 98T1400 68V232Z"
@@ -1030,6 +981,9 @@
           const hero = document.querySelector(".hero");
           const sky = hero.querySelector(".sky");
           const bay = hero.querySelector(".bay");
+          const scene = hero.querySelector(".scene");
+          const canvas = scene.querySelector("canvas");
+          const ctx = canvas.getContext("2d");
           const calm = matchMedia("(prefers-reduced-motion: reduce)");
           const rand = (min, max) => min + Math.random() * (max - min);
           const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -1041,6 +995,7 @@
             el.innerHTML = html;
             Object.assign(el.style, style);
             parent.append(el);
+            stir();
             return el;
           }
           const at = (x, y) => ({ left: `${x / 14}%`, top: `${y / 4}%` });
@@ -1136,9 +1091,10 @@
             await Promise.all([surface(x, y, 1), calf]);
           }
 
+          const colors =
+            "#e8604f #f2994a #f4d35e #6fbf73 #4aa3d8 #5470c6 #8e6bbf".split(" ");
           async function rainbow() {
-            const colors = "#e8604f #f2994a #f4d35e #6fbf73 #4aa3d8 #5470c6 #8e6bbf";
-            const arcs = colors.split(" ").map((color, i) => {
+            const arcs = colors.map((color, i) => {
               const r = 98 - i * 3;
               return `<path d="M${100 - r} 100A${r} ${r} 0 0 1 ${100 + r} 100" stroke="${color}"/>`;
             });
@@ -1237,18 +1193,214 @@
             later("clock", clock, 60050 - (Date.now() % 60000));
           }
 
+          const TOP = 199;
+          const DEEP = 203;
+          const REST = 60000;
+          const SETTLE = 2500;
+
+          const land = [...hero.querySelectorAll(".isles path")].map(
+            (path) => new Path2D(path.getAttribute("d")),
+          );
+          const hidden = (x, y) => land.some((path) => ctx.isPointInPath(path, x, y));
+          const waves = [];
+          for (const path of hero.querySelectorAll(".waves path")) {
+            const h = Number(path.getAttribute("stroke-width"));
+            const a = Number(path.getAttribute("opacity"));
+            for (const m of path.getAttribute("d").matchAll(/M(\d+)\s+(\d+)h(\d+)/g)) {
+              const [x, y, w] = m.slice(1).map(Number);
+              const i = waves.length;
+              const reach = w * 0.14 + 8;
+              let open = false;
+              for (let px = x - reach; px <= x + w + reach && !open; px += 6)
+                open = !hidden(px, y);
+              waves.push({
+                x,
+                y,
+                w,
+                h,
+                a,
+                open,
+                depth: (y - TOP) / DEEP,
+                swell: (i * 2.399) % 6.283,
+                flash: (i * 1.713) % 6.283,
+                pace: 0.8 + ((i * 0.37) % 1) * 1.1,
+              });
+            }
+          }
+          const visible = waves.filter((wave) => wave.open);
+
+          const view = { left: 0, span: 1400 };
+          function fit() {
+            const box = scene.getBoundingClientRect();
+            const phone = matchMedia("(max-width: 700px)").matches;
+            view.left = phone ? 340.5 : 0;
+            view.span = phone ? 946 : 1400;
+            const ratio = Math.min(devicePixelRatio || 1, 2);
+            canvas.width = Math.round(((box.width * view.span) / 1400) * ratio);
+            canvas.height = Math.round(((box.height * DEEP) / 400) * ratio);
+          }
+
+          function progress(el) {
+            const run = el.getAnimations()[0];
+            return (run && run.effect.getComputedTiming().progress) || 0;
+          }
+
+          function reflections() {
+            const list = { meteor: [], ring: [], rainbow: [], bird: [] };
+            if (!sky.firstChild && !bay.firstChild) return list;
+            const box = scene.getBoundingClientRect();
+            const toX = (px) => ((px - box.left) / box.width) * 1400;
+            const toY = (py) => ((py - box.top) / box.height) * 400;
+            for (const el of [...sky.children, ...bay.children]) {
+              const p = progress(el);
+              const r = el.getBoundingClientRect();
+              const x = toX(r.left + r.width / 2);
+              const half = toX(r.right) - x;
+              if (el.className === "meteor")
+                list.meteor.push({ x, gain: Math.sin(Math.PI * p) });
+              if (el.className === "ring")
+                list.ring.push({ x, y: toY(r.top + r.height / 2), half, gain: 1 - p });
+              if (el.className === "rainbow")
+                list.rainbow.push({ x, half, gain: Math.min(1, p * 5, (1 - p) * 4) });
+              if (el.className === "birds")
+                for (const bird of el.children) {
+                  const b = bird.getBoundingClientRect();
+                  list.bird.push({
+                    x: toX(b.left + b.width / 2),
+                    y: 206 + (TOP - toY(b.top)) * 0.35,
+                    w: toX(b.right) - toX(b.left),
+                  });
+                }
+            }
+            return list;
+          }
+
+          let vigor = 0;
+          function draw(t) {
+            const sx = canvas.width / view.span;
+            const sy = canvas.height / DEEP;
+            const lit = reflections();
+            const dash = (x, y, w, h, alpha) => {
+              ctx.globalAlpha = Math.min(alpha, 1);
+              ctx.fillRect((x - view.left) * sx, (y - h / 2 - TOP) * sy, w * sx, h * sy);
+            };
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#fff3c5";
+            for (const wave of visible) {
+              const swell = Math.sin(t * 0.7 * wave.pace + wave.swell);
+              const flash = Math.sin(t * 1.9 * wave.pace + wave.flash);
+              const drift = Math.sin(t * 0.45 + wave.depth * 9 + wave.swell * 0.4);
+              const w = wave.w * (1 + 0.28 * swell * vigor);
+              const x =
+                wave.x + (wave.w - w) / 2 + drift * (2 + 6 * wave.depth) * vigor;
+              if (x + w < view.left || x > view.left + view.span) continue;
+              const mid = x + w / 2;
+              let y = wave.y;
+              let a = wave.a * (1 + (0.5 * flash - 0.2) * vigor);
+              for (const star of lit.meteor) {
+                const far = (mid - star.x) / (45 + 60 * wave.depth);
+                a += star.gain * 0.75 * Math.exp(-far * far);
+              }
+              for (const ring of lit.ring) {
+                const far =
+                  Math.hypot(mid - ring.x, (wave.y - ring.y) * 3.2) - ring.half * 1.6;
+                const hit = ring.gain * Math.exp((-far * far) / 900);
+                a += hit * 0.6;
+                y -= hit * 3;
+              }
+              if (a > 0.02) dash(x, y, w, wave.h, a);
+            }
+            for (const bow of lit.rainbow)
+              for (let y = 5, row = 0; y < 128; y += 6.5, row++)
+                colors.forEach((color, i) => {
+                  const r = bow.half * (0.98 - i * 0.034);
+                  const rise = (y * 1.35 * bow.half) / 235;
+                  if (rise >= r) return;
+                  const reach = Math.sqrt(r * r - rise * rise);
+                  const sway = Math.sin(t * 1.3 + row * 1.7 + i * 0.5) * (2 + y / 22);
+                  const w = 15 + 7 * Math.sin(row * 2.3 + i * 1.9 + t * 0.8);
+                  const alpha = bow.gain * 0.4 * (1 - y / 150);
+                  ctx.fillStyle = color;
+                  for (const side of [-1, 1])
+                    dash(
+                      bow.x + side * reach + sway - w / 2,
+                      TOP + y + (i % 3) * 1.6,
+                      w,
+                      1.8,
+                      alpha,
+                    );
+                });
+            if (lit.bird.length)
+              ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--near");
+            lit.bird.forEach((bird, i) => {
+              for (let k = 0; k < 3; k++) {
+                const w =
+                  bird.w * (0.9 - k * 0.2) * (1 + 0.2 * Math.sin(t * 5 + i + k));
+                const sway = Math.sin(t * 3 + i + k * 2) * 4;
+                dash(bird.x - w / 2 + sway, bird.y + k * 5, w, 2, 0.42 - k * 0.1);
+              }
+            });
+            scene.classList.add("drawn");
+          }
+
+          let awake = false;
+          let moving = false;
+          let touched = 0;
+          let before = 0;
+          let pause = 0;
+          let frame = 0;
+          function flow(now) {
+            const live = Boolean(sky.firstChild || bay.firstChild);
+            const step = Math.min(Math.max(now - before, 0), 200) / SETTLE;
+            before = now;
+            const busy = live || now - touched < REST;
+            vigor = busy ? Math.min(1, vigor + step) : Math.max(0, vigor - step);
+            draw(now / 1000);
+            if (!busy && vigor === 0) return halt();
+            pause = setTimeout(
+              () => {
+                frame = requestAnimationFrame(flow);
+              },
+              live ? 23 : 73,
+            );
+          }
+          function halt() {
+            clearTimeout(pause);
+            cancelAnimationFrame(frame);
+            moving = false;
+            hero.classList.add("rest");
+          }
+          function stir() {
+            if (!awake || moving) return;
+            moving = true;
+            before = performance.now();
+            hero.classList.remove("rest");
+            frame = requestAnimationFrame(flow);
+          }
+          function touch() {
+            touched = performance.now();
+            stir();
+          }
+          for (const type of ["pointerdown", "pointermove", "scroll", "keydown"])
+            addEventListener(type, touch, { passive: true });
+          new ResizeObserver(() => {
+            fit();
+            if (!calm.matches) draw(performance.now() / 1000);
+          }).observe(scene);
+
           let gift = Math.random() < 0.1;
           let seen = false;
-          let awake = false;
           function update() {
             const on = seen && !document.hidden && !calm.matches;
+            if (calm.matches) scene.classList.remove("drawn");
             if (on === awake) return;
             awake = on;
-            hero.classList.toggle("rest", !on);
             if (!on) {
               Object.values(timers).forEach(clearTimeout);
+              halt();
               return;
             }
+            touch();
             later("star", star, rand(4000, 15000));
             clock();
             if (gift)
