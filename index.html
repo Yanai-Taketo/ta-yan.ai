@@ -332,12 +332,25 @@
         margin: 10px 0 12px;
         letter-spacing: 0.02em;
       }
+      .folio a:after,
+      .sideworks a:after,
+      .entry b:after,
       h3 a:after,
       .related a:after,
       footer a:after {
-        content: " ↗";
-        font: 16px Arial;
-        color: var(--accent);
+        content: "";
+        display: inline-block;
+        width: .78em;
+        height: .78em;
+        margin-left: .32em;
+        vertical-align: .02em;
+        background-color: var(--accent);
+        --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14 14 2M3 2h11v11' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+        -webkit-mask: var(--arrow) center / contain no-repeat;
+        mask: var(--arrow) center / contain no-repeat;
+      }
+      .folio a[href^="#"]:after {
+        transform: rotate(135deg);
       }
       p {
         margin: 0 0 12px;
@@ -532,12 +545,6 @@
       .sideworks p {
         font-size: 14px;
         margin: 4px 0;
-      }
-      .sideworks a:after,
-      .entry b:after {
-        content: " ↗";
-        font: 15px Arial;
-        color: var(--accent);
       }
       .sideworks small,
       article small,
@@ -858,9 +865,9 @@
           「受け取ったファイルを、ちょっと開いてみたい」「通信が遅くても、自分の町の警報だけはすぐに知りたい」。そんな場面を思い浮かべながら、Windowsのアプリやウェブサイトを作っています。
         </p>
         <nav class="folio" aria-label="活動">
-          <a href="#skills">使っている技術 ↓</a
-          ><a href="#journal">テックろぐ ↓</a
-          ><a href="https://github.com/Yanai-Taketo">GitHub ↗</a>
+          <a href="#skills">使っている技術</a
+          ><a href="#journal">テックろぐ</a
+          ><a href="https://github.com/Yanai-Taketo">GitHub</a>
         </nav>
       </section>
       <section id="projects">
